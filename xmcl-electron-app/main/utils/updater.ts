@@ -189,11 +189,17 @@ async function downloadGzAsar(
 /**
  * Nothing can be installed in place for this release, so hand the player the
  * download instead. Upstream opened `xmcl.app`; the fork opens the installer the
- * manifest published, and falls back to the MineLatino backend.
+ * manifest published for *this* platform and architecture. A release that carries
+ * no asset for the running install (a macOS-only build asked for by a Windows
+ * client, for example) falls back to the MineLatino backend rather than opening
+ * an installer the player cannot run.
  */
 async function hintUserDownload(updateInfo: ReleaseInfo): Promise<void> {
+  const platformFlag = process.platform === 'win32' ? 'win32' : process.platform === 'darwin' ? 'darwin' : 'linux'
+  const archFlag = process.arch === 'arm64' ? 'arm64' : process.arch === 'ia32' ? 'ia32' : 'x64'
   const installer = updateInfo.files.find((f) =>
-    /\.(exe|msi|dmg|zip|AppImage|deb|rpm|tar\.xz)$/i.test(f.name),
+    /\.(exe|msi|dmg|zip|AppImage|deb|rpm|tar\.xz)$/i.test(f.name) &&
+    f.name.includes(`-${platformFlag}-${archFlag}.`),
   )
   const url = trustedUpdateUrl(installer?.url || resolveBackendUrl())
   if (!url) return
@@ -587,13 +593,17 @@ export class ElectronUpdater implements LauncherAppUpdater {
     // is only offered an in-place update when its own platform and architecture
     // were published.
     const hasAsar = files.some((f) => f.name === asarAssetName(version))
-    if (this.app.platform.os === 'linux' && this.app.env === 'appimage') {
-      // An AppImage is one self-contained file; replacing the app.asar inside a
-      // running copy is not how it is updated.
-      updateInfo.operation = ElectronUpdateOperation.Manual
-    } else {
-      updateInfo.operation = hasAsar ? ElectronUpdateOperation.Asar : ElectronUpdateOperation.Manual
-    }
+    // Neither an AppImage nor a signed `.app` can be updated in place: the
+    // AppImage is one self-contained file, and the macOS bundle keeps its
+    // app.asar inside GatinoLauncher.app/Contents/Resources, where swapping it
+    // would break the code signature and the directory is normally not writable
+    // by the player. Both are handed the installer instead — and the macOS
+    // pipeline publishes no ASAR at all.
+    const inPlaceBlocked = this.app.platform.os === 'osx' ||
+      (this.app.platform.os === 'linux' && this.app.env === 'appimage')
+    updateInfo.operation = !inPlaceBlocked && hasAsar
+      ? ElectronUpdateOperation.Asar
+      : ElectronUpdateOperation.Manual
 
     this.logger.log(`Got operation=${updateInfo.operation} update from ${backend}/api/release`)
 

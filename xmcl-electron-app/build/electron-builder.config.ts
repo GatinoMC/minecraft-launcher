@@ -64,7 +64,11 @@ export const config = {
   }],
   artifactName: `${artifact}-\${version}-\${platform}-\${arch}.\${ext}`,
   dmg: {
-    artifactName: `${artifact}-\${version}-\${arch}.\${ext}`,
+    // `darwin` is spelled out instead of using `${platform}`, which electron-builder
+    // expands to the *build host's* `process.platform`: the backend manifest and its
+    // release-asset bridge only accept `win32`/`darwin`/`linux`, and the name must not
+    // depend on whether the runner is Apple Silicon or Intel.
+    artifactName: `${artifact}-\${version}-darwin-\${arch}.\${ext}`,
     contents: [
       {
         x: 410,

@@ -310,6 +310,26 @@ an update whose asset it cannot resolve. Re-add `ia32` to
 `app-<version>-win-ia32.asar` if 32-bit players ever matter. **This is a product
 decision the operator should confirm.**
 
+**macOS ships installers only.** The builder produces a `dmg` for `arm64` and `x64`
+whose `artifactName` spells out `darwin`, because the backend manifest and its
+release-asset bridge only accept the Node platform names (`win32`, `darwin`,
+`linux`). No `app-<version>-mac.asar` is published: the bundle keeps its `app.asar`
+inside `GatinoLauncher.app/Contents/Resources`, where swapping it would break the
+code signature and the directory is not player-writable. `#getUpdateFromSelfHost`
+therefore forces `ElectronUpdateOperation.Manual` for `osx` exactly as it does for
+an AppImage, and `hintUserDownload` opens only the installer whose name matches the
+running platform *and* arch — a Windows client asking a macOS-only release falls
+back to the backend page instead of being handed a dmg. In
+`launcher-backend/src/release.ts`, `defaultAssetNames()` lists both dmg names and
+`discoverLatestRelease` accepts a release when *any* platform's installer set is
+complete, so a macOS-only release no longer trips
+`github-latest-release-missing-signed-installer`. Publishing is the manual
+`Publish macOS release` workflow (`.github/workflows/publish-mac-release.yml`,
+`macos-latest`, uploading into the release the Windows workflow already created).
+**The dmg is unsigned and un-notarized** — that needs an Apple Developer account,
+which the repository does not have; until then players open it with
+right-click ▸ Open. Bedrock stays Windows-only by its own `platform.os` guards.
+
 **`publish` is env-driven.** `ML_GITHUB_OWNER` / `ML_GITHUB_REPO` select a GitHub
 publish target; with no owner, `publish` is `[]`. That matters because electron-builder
 otherwise infers upstream from `package.json repository.url`. `build.ts` passes
@@ -349,7 +369,8 @@ electron-app cannot see them. The build therefore fails with
 runs with `NODE_PATH=<repo>/node_modules/.pnpm/node_modules`. Set that env var (no
 package.json change, no `pnpm install` needed) before `tsx build.ts`; the renderer
 must already be built (`xmcl-keystone-ui`: `vite build`) since `buildMain` copies
-its `dist/`.
+its `dist/`. `Publish macOS release` sets the same `NODE_PATH` so CI hits neither
+gotcha.
 
 **Publishing a release (done once for v0.68.1).** After the build, the seven
 artifacts are uploaded with `gh release create v<version> <files…> --repo
