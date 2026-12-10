@@ -1,4 +1,4 @@
-const DEFAULT_BACKEND_URL = 'https://minelatino-production.up.railway.app'
+const DEFAULT_BACKEND_URL = 'https://minelatino-backend.up.railway.app'
 
 /**
  * CurseForge credentials live in the MineLatino backend. Keeping this resolver

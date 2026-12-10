@@ -11,7 +11,7 @@ afterEach(() => {
 describe('resolveCurseforgeProxyUrl', () => {
   test('uses the production MineLatino backend by default', () => {
     delete process.env.MINELATINO_BACKEND_URL
-    expect(resolveCurseforgeProxyUrl()).toBe('https://minelatino-production.up.railway.app/api/curseforge')
+    expect(resolveCurseforgeProxyUrl()).toBe('https://minelatino-backend.up.railway.app/api/curseforge')
   })
 
   test('supports a staging backend without producing a double slash', () => {

@@ -24,7 +24,7 @@ export interface CosmeticProduct {
 }
 
 // Public data only. Never place a provider secret or Minecraft token in Vite variables.
-export const cosmeticsApi = (import.meta.env.VITE_MINELATINO_COSMETICS_API || 'https://minelatino-cosmetics-production.up.railway.app').replace(/\/$/, '')
+export const cosmeticsApi = (import.meta.env.VITE_MINELATINO_COSMETICS_API || 'https://minelatino-cosmetics-production-47434916.up.railway.app').replace(/\/$/, '')
 export function resourceUrl(product: CosmeticProduct, model = false) {
   return `${cosmeticsApi}/v1/resources/${encodeURIComponent(product.id)}?v=${encodeURIComponent(product.resourceVersion)}${model ? '&type=model' : ''}`
 }

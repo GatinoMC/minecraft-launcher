@@ -19,7 +19,7 @@ import type {
  * without a backend. Override with the `MINELATINO_BACKEND_URL` environment
  * variable to point a build at a staging backend without recompiling.
  */
-export const DEFAULT_BACKEND_URL = 'https://minelatino-production.up.railway.app'
+export const DEFAULT_BACKEND_URL = 'https://minelatino-backend.up.railway.app'
 
 const PLACEHOLDER = 'CHANGE_ME'
 

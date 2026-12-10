@@ -629,9 +629,10 @@ Nothing below is a code gap; every one is a value only the operator can supply.
 Until then the launcher runs on `FALLBACK_CONFIG` and deliberately looks inert.
 
 - **Backend URL.** Deployed: `DEFAULT_BACKEND_URL` is now the live Railway service
-  `https://minelatino-production.up.railway.app` (`main/minelatino/config.ts:20`).
-  Verified in production — `/health` reports `ok:true` (only `discordBotToken` and
-  `releaseManifest` still unconfigured), `/api/config` returns the MineLatino
+  `https://minelatino-backend.up.railway.app` (`main/minelatino/config.ts:22`), after the
+  original Railway project was deleted and both services recreated.
+  Verified in production — `/health` reports `ok:true` (only `curseforgeApiKey` and
+  `discordBotToken` still unconfigured), `/api/config` returns the MineLatino
   branding + `play.minelatino.com`, `/api/updates` returns real WordPress posts and
   `/api/release` answers "up to date". Set `MINELATINO_BACKEND_URL` to point a build
   at staging without recompiling.

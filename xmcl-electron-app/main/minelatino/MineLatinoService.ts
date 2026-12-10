@@ -87,7 +87,7 @@ const REQUEST_TIMEOUT_MS = 15_000
 const PLAYTIME_CHECKPOINT_INTERVAL_MS = 60_000
 /** Avoid repeating a full version diagnosis while the selected profile is unchanged. */
 const PREPARED_INSTANCE_TTL_MS = 10 * 60_000
-const COSMETICS_API = (process.env.MINELATINO_COSMETICS_API || 'https://minelatino-cosmetics-production.up.railway.app').replace(/\/$/, '')
+const COSMETICS_API = (process.env.MINELATINO_COSMETICS_API || 'https://minelatino-cosmetics-production-47434916.up.railway.app').replace(/\/$/, '')
 const COSMETICS_SECRET_SERVICE = 'MineLatino Cosmetics'
 const COSMETICS_SECRET_ACCOUNT = 'player-session'
 const COMPETITION_TELEMETRY_FILE = 'competition-telemetry.json'
